@@ -45,8 +45,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 // Add your Supabase Project URL and Publishable Key below.
 // Never paste a Supabase secret/service_role key into this browser file.
-const SUPABASE_URL = 'PASTE_PROJECT_URL_HERE';
-const SUPABASE_PUBLISHABLE_KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
+const SUPABASE_URL = 'https://lhbvroceraahgmxncgum.supabase.co/rest/v1/';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_j_p4WaXnytmmwRoqSeMZnw_sx4wt-Fl';
 const configured = !SUPABASE_URL.includes('PASTE_') && !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
 const supabase = configured ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 const $ = id => document.getElementById(id);
