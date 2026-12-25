@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Makers LMS</title>
+<style>
+:root{--bg:#090a0d;--panel:#17191e;--panel2:#202229;--gold:#f5b900;--muted:#a8abb4;--line:#30333b;--green:#39c783}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f6;font:16px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--gold);color:#17130a;font-weight:700}button.secondary{background:#292c33;color:#fff;border:1px solid var(--line)}button.danger{background:#5a2528;color:#fff}.wrap{max-width:1000px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0c0d11;z-index:2}.brand{font-weight:850;letter-spacing:.4px}.brand span{color:var(--gold)}.muted{color:var(--muted)}.hidden{display:none!important}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}.login{max-width:430px;margin:9vh auto}.field{display:block;width:100%;padding:13px 14px;margin:8px 0 14px;border:1px solid var(--line);border-radius:11px;background:#0f1116;color:#fff}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stat{background:var(--panel2);border-radius:14px;padding:16px}.stat b{display:block;font-size:23px;color:var(--gold)}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.notice{padding:12px;border-radius:12px;background:#282318;color:#f6d77c;margin:12px 0}.small{font-size:13px}.video{width:100%;max-height:420px;background:#000;border-radius:12px}.empty{padding:22px;text-align:center;color:var(--muted)}h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:4px 0 12px}label{font-size:14px;color:#d6d7dc}@media(min-width:700px){.wrap{padding:26px}.login{margin-top:12vh}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">MARKET <span>MAKERS</span> <small class="muted"> LMS</small></div><button id="logout" class="secondary hidden">Log out</button></header>
+<main class="wrap">
+<section id="loginView" class="card login">
+<h1>Welcome to Market Makers</h1><p class="muted">Sign in to your private learning portal.</p>
+<label>Email</label><input id="email" class="field" type="email" autocomplete="username" placeholder="you@example.com">
+<label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Your password">
+<button id="loginBtn" style="width:100%">Sign in</button>
+<p id="loginMsg" class="small muted"></p>
+<p class="small muted">Accounts are created by the LMS administrator. Student self-registration is disabled.</p>
+</section>
+<section id="appView" class="hidden">
+<div class="row"><div><p class="muted small" id="welcome">STUDENT PORTAL</p><h1 id="heading">Assalam-o-Alaikum</h1></div><span id="roleBadge" class="notice small">Student</span></div>
+<div class="grid">
+<div class="stat"><b id="courseCount">0</b><span class="muted small">Courses</span></div>
+<div class="stat"><b id="lessonCount">0</b><span class="muted small">Lessons</span></div>
+<div class="stat"><b id="attendanceCount">—</b><span class="muted small">Attendance</span></div>
+</div>
+<nav class="tabs" id="tabs">
+<button class="active" data-tab="courses">My Courses</button><button data-tab="lectures">TGS Lectures</button><button data-tab="diamonds">TGS Diamonds</button><button data-tab="attendance">Attendance</button><button data-tab="admin" id="adminTab" class="hidden">Admin</button>
+</nav>
+<section id="courses" class="card"><h2>My Courses</h2><div id="courseList" class="empty">Loading courses…</div></section>
+<section id="lectures" class="card hidden"><h2>TGS Lectures</h2><div id="lectureList" class="empty">Select a course to view lessons.</div></section>
+<section id="diamonds" class="card hidden"><h2>TGS Diamonds</h2><div id="diamondList" class="empty">No lessons available yet.</div></section>
+<section id="attendance" class="card hidden"><h2>My Attendance</h2><div id="attendanceList" class="empty">Loading attendance…</div></section>
+<section id="admin" class="card hidden"><h2>Admin & Team Workspace</h2><div class="notice small">Only accounts with an authorized admin or team role can manage course content. Keep your Supabase secret key private; it does not belong in this website.</div>
+<h2>Add a course</h2><input id="newCourse" class="field" placeholder="Course title e.g. TGS Course"><textarea id="courseDesc" class="field" placeholder="Course description"></textarea><button id="addCourse">Add course</button>
+<hr style="border-color:var(--line);margin:22px 0">
+<h2>Add a lesson</h2><label>Course</label><select id="lessonCourse" class="field"></select><label>Lesson title</label><input id="lessonTitle" class="field" placeholder="Lecture 01"><label>Section</label><select id="lessonCategory" class="field"><option>TGS Lectures</option><option>TGS Diamonds</option></select><label>Video URL (use a protected streaming provider later)</label><input id="lessonUrl" class="field" placeholder="Leave blank until secure video hosting is set up"><button id="addLesson">Add lesson</button>
+<p id="adminMsg" class="small muted"></p>
+</section>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Add your Supabase Project URL and Publishable Key below.
+// Never paste a Supabase secret/service_role key into this browser file.
+const SUPABASE_URL = 'PASTE_PROJECT_URL_HERE';
+const SUPABASE_PUBLISHABLE_KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
+const configured = !SUPABASE_URL.includes('PASTE_') && !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
+const supabase = configured ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
+const $ = id => document.getElementById(id);
+let currentUser=null, profile=null, courses=[];
+function message(el,text){$(el).textContent=text}
+function showTab(name){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['courses','lectures','diamonds','attendance','admin'].forEach(id=>$(id).classList.toggle('hidden',id!==name))}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+async function loadApp(){
+ const {data:{user}}=await supabase.auth.getUser(); if(!user){showLogin();return}
+ currentUser=user;
+ const {data:p,error}=await supabase.from('profiles').select('full_name,role').eq('id',user.id).single();
+ if(error){alert('Profile could not be loaded: '+error.message);return}
+ profile=p; $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('logout').classList.remove('hidden');
+ $('heading').textContent='Assalam-o-Alaikum, '+(p.full_name||user.email.split('@')[0]);$('welcome').textContent=user.email;$('roleBadge').textContent=p.role.toUpperCase();
+ const staff=['admin','team'].includes(p.role);$('adminTab').classList.toggle('hidden',!staff);
+ await loadCourses();await loadAttendance();
+}
+function showLogin(){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('logout').classList.add('hidden')}
+async function loadCourses(){
+ let q=supabase.from('courses').select('id,title,description,created_at').order('created_at',{ascending:false});
+ const {data,error}=await q;if(error){$('courseList').textContent=error.message;return}courses=data||[];
+ $('courseCount').textContent=courses.length;
+ $('courseList').innerHTML=courses.length?courses.map(c=>`<div class="item"><div class="row"><b>${esc(c.title)}</b><button class="secondary small" data-course="${c.id}">View lessons</button></div><p class="muted small">${esc(c.description||'')}</p></div>`).join(''):'<div class="empty">No courses assigned yet.</div>';
+ $('lessonCourse').innerHTML=courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('');
+ $('courseList').querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>loadLessons(b.dataset.course));
+ await loadLessons(courses[0]?.id);
+}
+async function loadLessons(courseId){
+ if(!courseId){$('lectureList').textContent='No course selected.';$('diamondList').textContent='No course selected.';$('lessonCount').textContent='0';return}
+ const {data,error}=await supabase.from('lessons').select('id,title,category,video_url,lesson_order').eq('course_id',courseId).order('lesson_order');
+ if(error){$('lectureList').textContent=error.message;return}
+ const list=data||[];$('lessonCount').textContent=list.length;
+ const render=(arr)=>arr.length?arr.map(l=>`<div class="item"><b>${esc(l.title)}</b>${l.video_url?`<p><a href="${safeUrl(l.video_url)}" target="_blank" rel="noopener" style="color:var(--gold)">Open lesson video</a></p>`:'<p class="muted small">Video not added yet.</p>'}</div>`).join(''):'<div class="empty">No lessons added yet.</div>';
+ $('lectureList').innerHTML=render(list.filter(l=>l.category==='TGS Lectures'));$('diamondList').innerHTML=render(list.filter(l=>l.category==='TGS Diamonds'));
+}
+async function loadAttendance(){
+ const {data,error}=await supabase.from('attendance').select('session_date,status').eq('student_id',currentUser.id).order('session_date',{ascending:false});
+ if(error){$('attendanceList').textContent=error.message;return}
+ $('attendanceCount').textContent=(data||[]).filter(x=>x.status==='present').length;
+ $('attendanceList').innerHTML=data?.length?data.map(a=>`<div class="item row"><span>${esc(a.session_date)}</span><b style="color:${a.status==='present'?'var(--green)':'#ff8585'}">${esc(a.status)}</b></div>`).join(''):'<div class="empty">No attendance records yet.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{const u=new URL(s);return ['https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
+$('loginBtn').onclick=async()=>{if(!supabase){message('loginMsg','Website setup is not connected yet. Add your Supabase URL and Publishable Key first.');return}message('loginMsg','Signing in…');const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('loginMsg',error.message);return}await loadApp()};
+$('logout').onclick=async()=>{await supabase.auth.signOut();showLogin()};
+$('addCourse').onclick=async()=>{if(!supabase)return;const title=$('newCourse').value.trim();if(!title){message('adminMsg','Enter a course title.');return}const {error}=await supabase.from('courses').insert({title,description:$('courseDesc').value.trim()});message('adminMsg',error?error.message:'Course added.');if(!error){$('newCourse').value='';$('courseDesc').value='';await loadCourses()}};
+$('addLesson').onclick=async()=>{if(!supabase)return;const course_id=$('lessonCourse').value,title=$('lessonTitle').value.trim(),category=$('lessonCategory').value,video_url=$('lessonUrl').value.trim()||null;if(!course_id||!title){message('adminMsg','Choose a course and enter a lesson title.');return}if(video_url&&!safeUrl(video_url).startsWith('https://')){message('adminMsg','Use a valid HTTPS video URL.');return}const {error}=await supabase.from('lessons').insert({course_id,title,category,video_url});message('adminMsg',error?error.message:'Lesson added.');if(!error){$('lessonTitle').value='';$('lessonUrl').value='';await loadLessons(course_id)}};
+if(!configured){message('loginMsg','Setup required: add your Supabase Project URL and Publishable Key in this file before publishing.')}else{const {data:{session}}=await supabase.auth.getSession();if(session)await loadApp()}
+</script>
+</body></html>
